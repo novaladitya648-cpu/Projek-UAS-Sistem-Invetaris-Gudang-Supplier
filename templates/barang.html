@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Data Barang{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-4 text-gray-800">Data Barang</h1>
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3 d-flex justify-content-between align-items-center">
+        <h6 class="m-0 font-weight-bold text-primary">Daftar Barang</h6>
+        <a href="{{ url_for('tambah_barang') }}" class="btn btn-primary btn-sm">
+            <i class="fas fa-plus"></i> Tambah Barang
+        </a>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered datatable" width="100%" cellspacing="0">
+                <thead>
+                    <tr>
+                        <th>Kode</th>
+                        <th>Nama Barang</th>
+                        <th>Kategori</th>
+                        <th>Stok</th>
+                        <th>Lokasi</th>
+                        <th>Harga Beli</th>
+                        <th>Harga Jual</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for barang in daftar_barang %}
+                    <tr>
+                        <td>{{ barang.kode }}</td>
+                        <td>{{ barang.nama }}</td>
+                        <td>{{ barang.kategori }}</td>
+                        <!-- Stok di bawah batas minimum diberi tanda merah -->
+                        <td data-order="{{ barang.stok }}"
+                            class="{% if barang.stok < batas_stok_minimum %}text-danger font-weight-bold{% endif %}">
+                            {{ barang.stok }} {{ barang.satuan }}
+                            {% if barang.stok < batas_stok_minimum %}<span class="badge badge-danger">Menipis</span>{% endif %}
+                        </td>
+                        <td>{{ barang.lokasi }}</td>
+                        <td data-order="{{ barang.harga_beli }}">{{ barang.harga_beli|rupiah }}</td>
+                        <td data-order="{{ barang.harga_jual }}">{{ barang.harga_jual|rupiah }}</td>
+                        <td>
+                            <a href="{{ url_for('edit_barang', id=barang.id) }}" class="btn btn-info btn-sm"
+                                title="Edit">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            {% if user_login.role == 'admin' %}
+                            <form action="{{ url_for('hapus_barang', id=barang.id) }}" method="POST"
+                                style="display: inline;"
+                                onsubmit="return confirm('Yakin ingin menghapus barang ini?');">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-danger btn-sm" title="Hapus">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% from "_macros.html" import render_field %}
+
+{% set masuk = jenis == 'masuk' %}
+
+{% block title %}{{ 'Barang Masuk' if masuk else 'Barang Keluar' }}{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-4 text-gray-800">{{ 'Barang Masuk (Pembelian dari Pemasok)' if masuk else 'Barang Keluar (Penjualan ke Pelanggan)' }}</h1>
+
+{% if not ada_mitra %}
+<div class="alert alert-warning">
+    Belum ada data {{ 'pemasok' if masuk else 'pelanggan' }}.
+    Tambahkan dulu di
+    <a href="{{ url_for('data_pemasok' if masuk else 'data_pelanggan') }}">Data {{ 'Pemasok' if masuk else 'Pelanggan' }}</a>.
+</div>
+{% endif %}
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold {{ 'text-success' if masuk else 'text-danger' }}">
+            {{ 'Form Penerimaan Barang' if masuk else 'Form Pengeluaran Barang' }}
+        </h6>
+    </div>
+    <div class="card-body">
+        <form method="POST" novalidate>
+            {{ form.hidden_tag() }}
+
+            {{ render_field(form.barang_id) }}
+            {{ render_field(form.mitra_id) }}
+            {{ render_field(form.jumlah, min=1, placeholder="Masukkan jumlah") }}
+            {{ render_field(form.harga_satuan, min=0,
+            help="Harga beli per satuan." if masuk else "Harga jual per satuan.") }}
+            {{ render_field(form.tanggal) }}
+            {{ render_field(form.keterangan, placeholder="Opsional") }}
+
+            <button type="submit" class="btn {{ 'btn-success' if masuk else 'btn-danger' }}">
+                <i class="fas fa-save"></i> {{ 'Catat Barang Masuk' if masuk else 'Catat Barang Keluar' }}
+            </button>
+            <a href="{{ url_for('home') }}" class="btn btn-secondary">Kembali ke Dashboard</a>
+        </form>
+    </div>
+</div>
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3 d-flex justify-content-between align-items-center">
+        <h6 class="m-0 font-weight-bold text-primary">10 Transaksi Terakhir</h6>
+        <a href="{{ url_for('riwayat', jenis=jenis) }}" class="btn btn-primary btn-sm">Lihat Semua</a>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered table-sm mb-0">
+                <thead>
+                    <tr>
+                        <th>Tanggal</th>
+                        <th>Barang</th>
+                        <th>{{ 'Pemasok' if masuk else 'Pelanggan' }}</th>
+                        <th>Jumlah</th>
+                        <th>Harga Satuan</th>
+                        <th>Total</th>
+                        <th>Petugas</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for t in riwayat %}
+                    <tr>
+                        <td>{{ t.tanggal.strftime('%d-%m-%Y %H:%M') }}</td>
+                        <td>{{ t.barang.nama }}</td>
+                        <td>{{ t.mitra.nama if t.mitra else '-' }}</td>
+                        <td>{{ t.jumlah }} {{ t.barang.satuan }}</td>
+                        <td>{{ t.harga_satuan|rupiah }}</td>
+                        <td>{{ t.total|rupiah }}</td>
+                        <td>{{ t.user.nama if t.user else '-' }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" class="text-center">Belum ada transaksi.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

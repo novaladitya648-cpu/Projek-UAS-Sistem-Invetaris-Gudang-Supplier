@@ -1,0 +1,19 @@
+# Rahasia
+.env
+
+# Virtual environment dan cache
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# Database lokal
+instance/
+*.db
+
+# Editor, sistem, dan Vercel
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+.vercel/

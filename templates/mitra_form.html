@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from "_macros.html" import render_field %}
+
+{% block title %}{{ judul }}{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-4 text-gray-800">{{ judul }}</h1>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card shadow mb-4">
+            <div class="card-body">
+                <form method="POST" novalidate>
+                    {{ form.hidden_tag() }}
+
+                    {{ render_field(form.nama, placeholder="Nama toko / vendor") }}
+                    {{ render_field(form.telepon, placeholder="Contoh: 031-5551234") }}
+                    {{ render_field(form.alamat, rows=3, placeholder="Alamat lengkap") }}
+                    {{ render_field(form.harga, min=0, help="Catatan harga acuan dalam rupiah.") }}
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Simpan
+                    </button>
+                    <a href="{{ url_for('data_' ~ jenis) }}" class="btn btn-secondary">Batal</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

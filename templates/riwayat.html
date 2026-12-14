@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}Riwayat Transaksi{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-4 text-gray-800">Riwayat Transaksi</h1>
+
+<!-- Filter jenis dan tanggal -->
+<div class="card shadow mb-4">
+    <div class="card-body">
+        <form method="GET" class="form-inline">
+            <label class="mr-2" for="jenis">Jenis</label>
+            <select name="jenis" id="jenis" class="form-control mr-3 mb-2 mb-md-0">
+                <option value="">Semua</option>
+                <option value="masuk" {% if jenis == 'masuk' %}selected{% endif %}>Barang Masuk</option>
+                <option value="keluar" {% if jenis == 'keluar' %}selected{% endif %}>Barang Keluar</option>
+            </select>
+
+            <label class="mr-2" for="dari">Dari</label>
+            <input type="date" name="dari" id="dari" value="{{ dari }}" class="form-control mr-3 mb-2 mb-md-0">
+
+            <label class="mr-2" for="sampai">Sampai</label>
+            <input type="date" name="sampai" id="sampai" value="{{ sampai }}"
+                class="form-control mr-3 mb-2 mb-md-0">
+
+            <button type="submit" class="btn btn-primary mr-2">
+                <i class="fas fa-filter"></i> Filter
+            </button>
+            <a href="{{ url_for('riwayat') }}" class="btn btn-secondary">Reset</a>
+        </form>
+    </div>
+</div>
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3 d-flex justify-content-between align-items-center">
+        <h6 class="m-0 font-weight-bold text-primary">Semua Transaksi</h6>
+        {% if user_login.role == 'admin' %}
+        <a href="{{ url_for('riwayat_csv', jenis=jenis, dari=dari, sampai=sampai) }}"
+            class="btn btn-success btn-sm">
+            <i class="fas fa-file-csv"></i> Ekspor CSV
+        </a>
+        {% endif %}
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered datatable" width="100%" cellspacing="0">
+                <thead>
+                    <tr>
+                        <th>Tanggal</th>
+                        <th>Jenis</th>
+                        <th>Barang</th>
+                        <th>Pemasok/Pelanggan</th>
+                        <th>Jumlah</th>
+                        <th>Harga Satuan</th>
+                        <th>Total</th>
+                        <th>Petugas</th>
+                        <th>Keterangan</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for t in daftar %}
+                    <tr>
+                        <td data-order="{{ t.tanggal.strftime('%Y%m%d%H%M%S') }}">
+                            {{ t.tanggal.strftime('%d-%m-%Y %H:%M') }}
+                        </td>
+                        <td>
+                            {% if t.jenis == 'masuk' %}
+                            <span class="badge badge-success">Masuk</span>
+                            {% else %}
+                            <span class="badge badge-danger">Keluar</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ t.barang.kode }} - {{ t.barang.nama }}</td>
+                        <td>{{ t.mitra.nama if t.mitra else '-' }}</td>
+                        <td data-order="{{ t.jumlah }}">{{ t.jumlah }} {{ t.barang.satuan }}</td>
+                        <td data-order="{{ t.harga_satuan }}">{{ t.harga_satuan|rupiah }}</td>
+                        <td data-order="{{ t.total }}">{{ t.total|rupiah }}</td>
+                        <td>{{ t.user.nama if t.user else '-' }}</td>
+                        <td>{{ t.keterangan or '-' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>{% block title %}Dashboard{% endblock %} - Inventaris Gudang Supplier</title>
+
+    <!-- Custom fonts for this template-->
+    <link href="{{ url_for('static', filename='vendor/fontawesome-free/css/all.min.css') }}" rel="stylesheet"
+        type="text/css">
+    <link
+        href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i"
+        rel="stylesheet">
+
+    <!-- Custom styles for this template-->
+    <link href="{{ url_for('static', filename='css/sb-admin-2.min.css') }}" rel="stylesheet">
+    <link href="{{ url_for('static', filename='vendor/datatables/dataTables.bootstrap4.min.css') }}"
+        rel="stylesheet">
+</head>
+
+<body id="page-top">
+    {% set ep = request.endpoint %}
+
+    <!-- Page Wrapper -->
+    <div id="wrapper">
+
+        <!-- Sidebar -->
+        <ul class="navbar-nav bg-gradient-primary sidebar sidebar-dark accordion" id="accordionSidebar">
+
+            <!-- Sidebar - Brand -->
+            <a class="sidebar-brand d-flex align-items-center justify-content-center" href="{{ url_for('home') }}">
+                <div class="sidebar-brand-text mx-3">Gudang Supplier</div>
+            </a>
+
+            <hr class="sidebar-divider my-0">
+
+            <!-- Dashboard -->
+            <li class="nav-item {% if ep == 'home' %}active{% endif %}">
+                <a class="nav-link" href="{{ url_for('home') }}">
+                    <i class="fas fa-fw fa-tachometer-alt"></i>
+                    <span>Dashboard</span></a>
+            </li>
+
+            <hr class="sidebar-divider">
+            <div class="sidebar-heading">Master Data</div>
+
+            <li class="nav-item {% if ep in ['data_barang', 'tambah_barang', 'edit_barang'] %}active{% endif %}">
+                <a class="nav-link" href="{{ url_for('data_barang') }}">
+                    <i class="fas fa-fw fa-box"></i>
+                    <span>Data Barang</span></a>
+            </li>
+
+            <li class="nav-item {% if ep in ['data_pemasok', 'tambah_pemasok', 'edit_pemasok'] %}active{% endif %}">
+                <a class="nav-link" href="{{ url_for('data_pemasok') }}">
+                    <i class="fas fa-fw fa-industry"></i>
+                    <span>Data Pemasok</span></a>
+            </li>
+
+            <li
+                class="nav-item {% if ep in ['data_pelanggan', 'tambah_pelanggan', 'edit_pelanggan'] %}active{% endif %}">
+                <a class="nav-link" href="{{ url_for('data_pelanggan') }}">
+                    <i class="fas fa-fw fa-users"></i>
+                    <span>Data Pelanggan</span></a>
+            </li>
+
+            <hr class="sidebar-divider">
+            <div class="sidebar-heading">Transaksi</div>
+
+            <li class="nav-item {% if ep == 'barang_masuk' %}active{% endif %}">
+                <a class="nav-link" href="{{ url_for('barang_masuk') }}">
+                    <i class="fas fa-fw fa-truck-loading"></i>
+                    <span>Barang Masuk</span></a>
+            </li>
+
+            <li class="nav-item {% if ep == 'barang_keluar' %}active{% endif %}">
+                <a class="nav-link" href="{{ url_for('barang_keluar') }}">
+                    <i class="fas fa-fw fa-dolly"></i>
+                    <span>Barang Keluar</span></a>
+            </li>
+
+            <hr class="sidebar-divider">
+            <div class="sidebar-heading">Laporan</div>
+
+            <li class="nav-item {% if ep == 'riwayat' %}active{% endif %}">
+                <a class="nav-link" href="{{ url_for('riwayat') }}">
+                    <i class="fas fa-fw fa-history"></i>
+                    <span>Riwayat Transaksi</span></a>
+            </li>
+
+            <hr class="sidebar-divider d-none d-md-block">
+
+            <!-- Sidebar Toggler -->
+            <div class="text-center d-none d-md-inline">
+                <button class="rounded-circle border-0" id="sidebarToggle"></button>
+            </div>
+
+        </ul>
+        <!-- End of Sidebar -->
+
+        <!-- Content Wrapper -->
+        <div id="content-wrapper" class="d-flex flex-column">
+
+            <!-- Main Content -->
+            <div id="content">
+
+                <!-- Topbar -->
+                <nav class="navbar navbar-expand navbar-light bg-white topbar mb-4 static-top shadow">
+
+                    <button id="sidebarToggleTop" class="btn btn-link d-md-none rounded-circle mr-3">
+                        <i class="fa fa-bars"></i>
+                    </button>
+
+                    <ul class="navbar-nav ml-auto">
+
+                        <!-- User: nama, peran, dan tombol keluar -->
+                        <li class="nav-item dropdown no-arrow">
+                            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button"
+                                data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                <span class="mr-2 d-none d-lg-inline text-gray-600 small">{{ user_login.nama }}</span>
+                                <img class="img-profile rounded-circle"
+                                    src="{{ url_for('static', filename='img/pp-kosong.jpg') }}" alt="Pengguna">
+                            </a>
+                            <div class="dropdown-menu dropdown-menu-right shadow animated--grow-in"
+                                aria-labelledby="userDropdown">
+                                <div class="dropdown-item-text">
+                                    <div class="small text-gray-500">Login sebagai</div>
+                                    <strong>{{ user_login.nama }}</strong><br>
+                                    <span class="badge badge-primary">{{ user_login.role|capitalize }}</span>
+                                </div>
+                                <div class="dropdown-divider"></div>
+                                <a class="dropdown-item" href="{{ url_for('logout') }}">
+                                    <i class="fas fa-sign-out-alt fa-sm fa-fw mr-2 text-gray-400"></i> Keluar
+                                </a>
+                            </div>
+                        </li>
+
+                    </ul>
+
+                </nav>
+                <!-- End of Topbar -->
+
+                <!-- Begin Page Content -->
+                <div class="container-fluid">
+
+                    {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="close" data-dismiss="alert" aria-label="Tutup">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    {% endfor %}
+                    {% endwith %}
+
+                    {% block content %}{% endblock %}
+
+                </div>
+                <!-- /.container-fluid -->
+
+            </div>
+            <!-- End of Main Content -->
+
+            <!-- Footer -->
+            <footer class="sticky-footer bg-white">
+                <div class="container my-auto">
+                    <div class="copyright text-center my-auto">
+                        <span>Copyright &copy; Sistem Inventaris Gudang Supplier 2026</span>
+                    </div>
+                </div>
+            </footer>
+
+        </div>
+        <!-- End of Content Wrapper -->
+
+    </div>
+    <!-- End of Page Wrapper -->
+
+    <!-- Bootstrap core JavaScript-->
+    <script src="{{ url_for('static', filename='vendor/jquery/jquery.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='vendor/jquery-easing/jquery.easing.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/sb-admin-2.min.js') }}"></script>
+
+    <!-- Plugin DataTables, aktif untuk tabel ber-class "datatable" -->
+    <script src="{{ url_for('static', filename='vendor/datatables/jquery.dataTables.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='vendor/datatables/dataTables.bootstrap4.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/demo/datatables-demo.js') }}"></script>
+
+    {% block scripts %}{% endblock %}
+
+</body>
+
+</html>

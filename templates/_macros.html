@@ -1,0 +1,15 @@
+{# Menampilkan satu field form lengkap dengan label dan pesan error #}
+{% macro render_field(field, help=None) %}
+<div class="form-group">
+    {{ field.label }}
+    {% if field.errors %}
+    {{ field(class="form-control is-invalid", **kwargs) }}
+    <div class="invalid-feedback">
+        {% for error in field.errors %}{{ error }}<br>{% endfor %}
+    </div>
+    {% else %}
+    {{ field(class="form-control", **kwargs) }}
+    {% endif %}
+    {% if help %}<small class="form-text text-muted">{{ help }}</small>{% endif %}
+</div>
+{% endmacro %}

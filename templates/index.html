@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-4 text-gray-800">Dashboard Inventaris</h1>
+
+<div class="row">
+
+    <!-- Tabel Barang Masuk -->
+    <div class="col-lg-6">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                <h6 class="m-0 font-weight-bold text-success">Barang Masuk Terbaru</h6>
+                <a href="{{ url_for('barang_masuk') }}" class="btn btn-success btn-sm">
+                    <i class="fas fa-plus"></i> Catat
+                </a>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered table-sm mb-0">
+                        <thead>
+                            <tr>
+                                <th>Tanggal</th>
+                                <th>Barang</th>
+                                <th>Pemasok</th>
+                                <th>Jumlah</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for t in masuk_terbaru %}
+                            <tr>
+                                <td>{{ t.tanggal.strftime('%d-%m-%Y') }}</td>
+                                <td>{{ t.barang.nama }}</td>
+                                <td>{{ t.mitra.nama if t.mitra else '-' }}</td>
+                                <td>{{ t.jumlah }} {{ t.barang.satuan }}</td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="4" class="text-center">Belum ada barang masuk.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabel Barang Keluar -->
+    <div class="col-lg-6">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                <h6 class="m-0 font-weight-bold text-danger">Barang Keluar Terbaru</h6>
+                <a href="{{ url_for('barang_keluar') }}" class="btn btn-danger btn-sm">
+                    <i class="fas fa-plus"></i> Catat
+                </a>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered table-sm mb-0">
+                        <thead>
+                            <tr>
+                                <th>Tanggal</th>
+                                <th>Barang</th>
+                                <th>Pelanggan</th>
+                                <th>Jumlah</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for t in keluar_terbaru %}
+                            <tr>
+                                <td>{{ t.tanggal.strftime('%d-%m-%Y') }}</td>
+                                <td>{{ t.barang.nama }}</td>
+                                <td>{{ t.mitra.nama if t.mitra else '-' }}</td>
+                                <td>{{ t.jumlah }} {{ t.barang.satuan }}</td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="4" class="text-center">Belum ada barang keluar.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Tabel Stok Barang -->
+<div class="card shadow mb-4">
+    <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">Stok Barang</h6>
+        <small class="text-muted">Stok di bawah {{ batas_stok_minimum }} ditandai merah.</small>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered datatable" width="100%" cellspacing="0">
+                <thead>
+                    <tr>
+                        <th>Kode</th>
+                        <th>Nama Barang</th>
+                        <th>Kategori</th>
+                        <th>Stok</th>
+                        <th>Lokasi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for barang in daftar_barang %}
+                    <tr>
+                        <td>{{ barang.kode }}</td>
+                        <td>{{ barang.nama }}</td>
+                        <td>{{ barang.kategori }}</td>
+                        <td data-order="{{ barang.stok }}"
+                            class="{% if barang.stok < batas_stok_minimum %}text-danger font-weight-bold{% endif %}">
+                            {{ barang.stok }} {{ barang.satuan }}
+                            {% if barang.stok < batas_stok_minimum %}<span class="badge badge-danger">Menipis</span>{% endif %}
+                        </td>
+                        <td>{{ barang.lokasi }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

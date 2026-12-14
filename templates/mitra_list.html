@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}{{ judul }}{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-4 text-gray-800">{{ judul }}</h1>
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3 d-flex justify-content-between align-items-center">
+        <h6 class="m-0 font-weight-bold text-primary">Daftar {{ jenis|capitalize }}</h6>
+        <a href="{{ url_for('tambah_' ~ jenis) }}" class="btn btn-primary btn-sm">
+            <i class="fas fa-plus"></i> Tambah {{ jenis|capitalize }}
+        </a>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered datatable" width="100%" cellspacing="0">
+                <thead>
+                    <tr>
+                        <th>Nama</th>
+                        <th>Telepon</th>
+                        <th>Alamat</th>
+                        <th>Harga</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in daftar %}
+                    <tr>
+                        <td>{{ item.nama }}</td>
+                        <td>{{ item.telepon or '-' }}</td>
+                        <td>{{ item.alamat or '-' }}</td>
+                        <td data-order="{{ item.harga }}">{{ item.harga|rupiah }}</td>
+                        <td>
+                            <a href="{{ url_for('edit_' ~ jenis, id=item.id) }}" class="btn btn-info btn-sm"
+                                title="Edit">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            {% if user_login.role == 'admin' %}
+                            <form action="{{ url_for('hapus_' ~ jenis, id=item.id) }}" method="POST"
+                                style="display: inline;"
+                                onsubmit="return confirm('Yakin ingin menghapus data ini?');">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-danger btn-sm" title="Hapus">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
