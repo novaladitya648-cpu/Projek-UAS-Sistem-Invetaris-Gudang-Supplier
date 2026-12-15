@@ -31,11 +31,9 @@ csrf = CSRFProtect(app)
 app.register_blueprint(api_bp)
 csrf.exempt(api_bp)  # API memakai token JWT, bukan CSRF
 
-
 @app.template_filter("rupiah")
 def format_rupiah(angka):
     return "Rp " + f"{angka or 0:,}".replace(",", ".")
-
 
 # AUTENTIKASI DAN OTORISASI
 @app.before_request
@@ -50,7 +48,6 @@ def muat_user():
     if user_id is not None:
         g.user = db.session.get(User, user_id)
 
-
 @app.context_processor
 def kirim_data_template():
     # Tersedia di semua template
@@ -58,7 +55,6 @@ def kirim_data_template():
         "user_login": g.get("user"),
         "batas_stok_minimum": app.config["BATAS_STOK_MINIMUM"],
     }
-
 
 def login_required(fungsi):
     @wraps(fungsi)
@@ -68,7 +64,6 @@ def login_required(fungsi):
             return redirect(url_for("login"))
         return fungsi(*args, **kwargs)
     return pembungkus
-
 
 def role_required(*roles):
     def dekorator(fungsi):
@@ -82,7 +77,6 @@ def role_required(*roles):
             return fungsi(*args, **kwargs)
         return pembungkus
     return dekorator
-
 
 @app.route("/login", methods=["GET", "POST"])
 def login():
@@ -103,7 +97,6 @@ def login():
 
     return render_template("login.html", form=form)
 
-
 @app.route("/register", methods=["GET", "POST"])
 def register():
     if g.user:
@@ -122,13 +115,11 @@ def register():
 
     return render_template("register.html", form=form)
 
-
 @app.route("/logout")
 def logout():
     session.clear()
     flash("Anda sudah keluar.", "success")
     return redirect(url_for("login"))
-
 
 # DASHBOARD
 @app.route("/")
@@ -143,14 +134,12 @@ def home():
         keluar_terbaru=ambil_riwayat("keluar", batas=5),
     )
 
-
 # DATA BARANG
 @app.route("/barang")
 @login_required
 def data_barang():
     daftar_barang = db.session.scalars(db.select(Barang).order_by(Barang.kode)).all()
     return render_template("barang.html", daftar_barang=daftar_barang)
-
 
 @app.route("/barang/tambah", methods=["GET", "POST"])
 @login_required
@@ -167,7 +156,6 @@ def tambah_barang():
         return redirect(url_for("data_barang"))
 
     return render_template("barang_form.html", form=form, judul="Tambah Barang", edit=False)
-
 
 @app.route("/barang/<int:id>/edit", methods=["GET", "POST"])
 @login_required
@@ -186,7 +174,6 @@ def edit_barang(id):
 
     return render_template("barang_form.html", form=form, judul="Edit Barang", edit=True)
 
-
 @app.route("/barang/<int:id>/hapus", methods=["POST"])
 @role_required("admin")
 def hapus_barang(id):
@@ -201,14 +188,12 @@ def hapus_barang(id):
 
     return redirect(url_for("data_barang"))
 
-
 # DATA PEMASOK
 @app.route("/pemasok")
 @login_required
 def data_pemasok():
     daftar = db.session.scalars(db.select(Pemasok).order_by(Pemasok.nama)).all()
     return render_template("mitra_list.html", daftar=daftar, jenis="pemasok", judul="Data Pemasok")
-
 
 @app.route("/pemasok/tambah", methods=["GET", "POST"])
 @login_required
@@ -226,7 +211,6 @@ def tambah_pemasok():
 
     return render_template("mitra_form.html", form=form, jenis="pemasok", judul="Tambah Pemasok")
 
-
 @app.route("/pemasok/<int:id>/edit", methods=["GET", "POST"])
 @login_required
 def edit_pemasok(id):
@@ -242,7 +226,6 @@ def edit_pemasok(id):
 
     return render_template("mitra_form.html", form=form, jenis="pemasok", judul="Edit Pemasok")
 
-
 @app.route("/pemasok/<int:id>/hapus", methods=["POST"])
 @role_required("admin")
 def hapus_pemasok(id):
@@ -257,14 +240,12 @@ def hapus_pemasok(id):
 
     return redirect(url_for("data_pemasok"))
 
-
 # DATA PELANGGAN
 @app.route("/pelanggan")
 @login_required
 def data_pelanggan():
     daftar = db.session.scalars(db.select(Pelanggan).order_by(Pelanggan.nama)).all()
     return render_template("mitra_list.html", daftar=daftar, jenis="pelanggan", judul="Data Pelanggan")
-
 
 @app.route("/pelanggan/tambah", methods=["GET", "POST"])
 @login_required
@@ -282,7 +263,6 @@ def tambah_pelanggan():
 
     return render_template("mitra_form.html", form=form, jenis="pelanggan", judul="Tambah Pelanggan")
 
-
 @app.route("/pelanggan/<int:id>/edit", methods=["GET", "POST"])
 @login_required
 def edit_pelanggan(id):
@@ -298,7 +278,6 @@ def edit_pelanggan(id):
 
     return render_template("mitra_form.html", form=form, jenis="pelanggan", judul="Edit Pelanggan")
 
-
 @app.route("/pelanggan/<int:id>/hapus", methods=["POST"])
 @role_required("admin")
 def hapus_pelanggan(id):
@@ -312,7 +291,6 @@ def hapus_pelanggan(id):
         flash("Pelanggan berhasil dihapus.", "success")
 
     return redirect(url_for("data_pelanggan"))
-
 
 # TRANSAKSI (BARANG MASUK DAN KELUAR)
 def proses_transaksi(jenis):
@@ -352,18 +330,15 @@ def proses_transaksi(jenis):
         ada_mitra=bool(daftar_mitra),
     )
 
-
 @app.route("/barang-masuk", methods=["GET", "POST"])
 @login_required
 def barang_masuk():
     return proses_transaksi("masuk")
 
-
 @app.route("/barang-keluar", methods=["GET", "POST"])
 @login_required
 def barang_keluar():
     return proses_transaksi("keluar")
-
 
 # LAPORAN: RIWAYAT TRANSAKSI
 def baca_tanggal(teks):
@@ -372,13 +347,11 @@ def baca_tanggal(teks):
     except (ValueError, TypeError):
         return None
 
-
 def ambil_filter():
     jenis = request.args.get("jenis", "")
     dari = request.args.get("dari", "")
     sampai = request.args.get("sampai", "")
     return jenis, dari, sampai, ambil_riwayat(jenis, baca_tanggal(dari), baca_tanggal(sampai))
-
 
 @app.route("/riwayat")
 @login_required
@@ -386,7 +359,6 @@ def riwayat():
     jenis, dari, sampai, daftar = ambil_filter()
 
     return render_template("riwayat.html", daftar=daftar, jenis=jenis, dari=dari, sampai=sampai)
-
 
 @app.route("/riwayat/csv")
 @role_required("admin")
@@ -410,23 +382,19 @@ def riwayat_csv():
         headers={"Content-Disposition": "attachment; filename=riwayat-transaksi.csv"},
     )
 
-
 # HALAMAN ERROR
 def respon_error(status, kode, pesan):
     if request.path.startswith("/api/"):
         return jsonify({"error": kode, "message": pesan, "status": status}), status
     return render_template(f"{status}.html"), status
 
-
 @app.errorhandler(403)
 def error_403(error):
     return respon_error(403, "forbidden", "Anda tidak punya akses ke halaman ini.")
 
-
 @app.errorhandler(404)
 def error_404(error):
     return respon_error(404, "not_found", "Halaman atau data tidak ditemukan.")
-
 
 @app.errorhandler(405)
 def error_405(error):
@@ -434,19 +402,16 @@ def error_405(error):
         return jsonify({"error": "method_not_allowed", "message": "Metode HTTP tidak diizinkan.", "status": 405}), 405
     return error
 
-
 @app.errorhandler(500)
 def error_500(error):
     if request.path.startswith("/api/"):
         return jsonify({"error": "server_error", "message": "Terjadi kesalahan pada server.", "status": 500}), 500
     return error
 
-
 @app.errorhandler(CSRFError)
 def error_csrf(error):
     flash("Sesi form tidak valid atau kedaluwarsa. Silakan ulangi.", "danger")
     return redirect(request.referrer or url_for("login"))
-
 
 if __name__ == "__main__":
     app.run(debug=True)

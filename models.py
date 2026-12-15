@@ -5,11 +5,9 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 db = SQLAlchemy()
 
-
 def waktu_sekarang():
     # Waktu WIB (UTC+7), karena server Vercel memakai UTC
     return datetime.now(timezone(timedelta(hours=7))).replace(tzinfo=None, microsecond=0)
-
 
 class User(db.Model):
     __tablename__ = "users"
@@ -25,7 +23,6 @@ class User(db.Model):
 
     def check_password(self, password):
         return check_password_hash(self.password_hash, password)
-
 
 class Barang(db.Model):
     __tablename__ = "barang"
@@ -72,7 +69,6 @@ class Pemasok(db.Model):
             "harga": self.harga,
         }
 
-
 class Pelanggan(db.Model):
     __tablename__ = "pelanggan"
 
@@ -90,7 +86,6 @@ class Pelanggan(db.Model):
             "alamat": self.alamat,
             "harga": self.harga,
         }
-
 
 class Transaksi(db.Model):
     __tablename__ = "transaksi"

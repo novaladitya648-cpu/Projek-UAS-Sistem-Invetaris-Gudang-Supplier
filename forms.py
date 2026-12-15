@@ -9,20 +9,16 @@ from models import Barang, User, db, waktu_sekarang
 
 PESAN_ANGKA = "Isi angka 0 sampai 1.000.000.000."
 
-
 def bersihkan(nilai):
     # Hapus spasi di awal dan akhir isian
     return nilai.strip() if isinstance(nilai, str) else nilai
 
-
 def kode_besar(nilai):
     return nilai.strip().upper() if isinstance(nilai, str) else nilai
-
 
 class LoginForm(FlaskForm):
     email = StringField("Email", validators=[DataRequired(), Email()], filters=[bersihkan])
     password = PasswordField("Password", validators=[DataRequired()])
-
 
 class RegisterForm(FlaskForm):
     nama = StringField("Nama Lengkap", validators=[DataRequired(), Length(max=100)], filters=[bersihkan])
@@ -38,7 +34,6 @@ class RegisterForm(FlaskForm):
 
         if db.session.scalar(db.select(User).filter_by(email=email)):
             raise ValidationError("Email sudah terdaftar.")
-
 
 class BarangForm(FlaskForm):
     kode = StringField("Kode Barang", validators=[DataRequired(), Length(max=20)], filters=[kode_besar])
@@ -69,7 +64,6 @@ class BarangForm(FlaskForm):
         if barang and barang.id != self.id_barang:
             raise ValidationError("Kode barang sudah digunakan.")
 
-
 class PemasokForm(FlaskForm):
     nama = StringField("Nama Pemasok (Toko/Vendor)", validators=[DataRequired(), Length(max=100)], filters=[bersihkan])
     telepon = StringField("Telepon", validators=[Optional(), Length(max=30)], filters=[bersihkan])
@@ -78,7 +72,6 @@ class PemasokForm(FlaskForm):
         "Harga (Rp)",
         validators=[InputRequired(), NumberRange(min=0, max=BATAS_ANGKA, message=PESAN_ANGKA)]
     )
-
 
 class PelangganForm(FlaskForm):
     nama = StringField("Nama Pelanggan (Toko/Reseller)", validators=[DataRequired(), Length(max=100)], filters=[bersihkan])
@@ -89,10 +82,8 @@ class PelangganForm(FlaskForm):
         validators=[InputRequired(), NumberRange(min=0, max=BATAS_ANGKA, message=PESAN_ANGKA)]
     )
 
-
 def tanggal_hari_ini():
     return waktu_sekarang().date()
-
 
 class TransaksiForm(FlaskForm):
     # Pilihan barang dan mitra diisi di route (dari database)
@@ -112,7 +103,6 @@ class TransaksiForm(FlaskForm):
     def validate_tanggal(self, field):
         if field.data > tanggal_hari_ini():
             raise ValidationError("Tanggal tidak boleh melebihi hari ini.")
-
 
 class BarangMasukForm(TransaksiForm):
     mitra_id = SelectField("Pemasok", coerce=int, validators=[NumberRange(min=1, message="Pilih pemasok.")])
